@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Phrasal Verbs Quiz | Отработка фразовых глаголов</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none; /* prevents accidental text selection on buttons, but fine for learning */
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* game container */
+    .game-container {
+      max-width: 750px;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(2px);
+      border-radius: 48px;
+      padding: 20px;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.1);
+    }
+
+    .quiz-card {
+      background: #fef9f0;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 20px 35px -10px rgba(0,0,0,0.4);
+      transition: all 0.2s ease;
+    }
+
+    /* header area */
+    .quiz-header {
+      background: #ffcd7e;
+      padding: 20px 28px;
+      border-bottom: 3px solid #e6a44e;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #2d2b26;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .title h1 {
+      font-size: 1.7rem;
+      margin: 0;
+      background: linear-gradient(135deg, #3a2c1f, #5e3a1f);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+
+    .stats {
+      font-weight: 700;
+      background: #2d2b26;
+      padding: 6px 15px;
+      border-radius: 60px;
+      color: #ffd966;
+      font-size: 1rem;
+      box-shadow: inset 0 0 2px #f9e0a0, 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* main content */
+    .quiz-content {
+      padding: 30px 28px 35px;
+      background: #fffaf2;
+    }
+
+    .definition-area {
+      background: #e9e2d4;
+      padding: 28px 20px;
+      border-radius: 32px;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.05), 0 6px 12px rgba(0,0,0,0.05);
+    }
+
+    .definition-label {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-weight: 600;
+      color: #8b6c42;
+      margin-bottom: 12px;
+    }
+
+    .definition-text {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #2e241a;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin: 25px 0 20px;
+    }
+
+    .option-btn {
+      background: white;
+      border: 2px solid #e2d5c0;
+      border-radius: 80px;
+      padding: 14px 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e2f;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      letter-spacing: 0.3px;
+      text-align: center;
+      background: #ffffffea;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #ffe2b5;
+      border-color: #c48b3b;
+      transform: scale(0.97);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .option-btn.correct-highlight {
+      background: #b0d9b1;
+      border-color: #2c6e2c;
+      color: #1a4f1a;
+    }
+
+    .option-btn.wrong-highlight {
+      background: #f3cfcf;
+      border-color: #bc5a5a;
+      color: #851e1e;
+      text-decoration: line-through;
+    }
+
+    .option-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .feedback {
+      background: #f0e7da;
+      border-radius: 28px;
+      padding: 14px 20px;
+      margin: 10px 0 20px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: center;
+      color: #2d3e2b;
+      border-left: 8px solid #ffae5a;
+    }
+
+    .action-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      background: #efcf9b;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s linear;
+      font-family: inherit;
+      flex: 1;
+      text-align: center;
+      color: #2d2b26;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: #ffb347;
+      color: #2c1d0c;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ff9f1a;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #c7b59b;
+      color: #1f1b16;
+    }
+
+    .btn-secondary:hover {
+      background: #b59f80;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #e7ddcf;
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 60px;
+      margin-top: 15px;
+      text-align: center;
+      color: #4a3e2e;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      padding: 15px;
+      color: #cdc2b0;
+    }
+
+    @media (max-width: 550px) {
+      .quiz-content {
+        padding: 20px 18px;
+      }
+      .definition-text {
+        font-size: 1.5rem;
+      }
+      .option-btn {
+        font-size: 0.9rem;
+        padding: 10px 8px;
+      }
+      .title h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="quiz-card">
+    <div class="quiz-header">
+      <div class="title">
+        <h1>📚 PHRASAL VERBS <span style="font-size:0.8rem;">⚡ тренировка</span></h1>
+        <div class="stats">🎯 Счёт: <span id="scoreValue">0</span></div>
+      </div>
+    </div>
+    <div class="quiz-content">
+      <div class="definition-area">
+        <div class="definition-label">🔍 ПЕРЕВОД / ЗНАЧЕНИЕ</div>
+        <div class="definition-text" id="definitionDisplay">Загрузка...</div>
+      </div>
+
+      <div id="optionsContainer" class="options-grid"></div>
+
+      <div id="feedbackMessage" class="feedback">✨ Выберите вариант ответа ✨</div>
+
+      <div class="action-buttons">
+        <button id="nextButton" class="btn btn-primary" disabled>➡️ ДАЛЕЕ</button>
+        <button id="resetButton" class="btn btn-secondary">🔄 НАЧАТЬ ЗАНОВО</button>
+      </div>
+      <div id="progressDisplay" class="progress-text">Вопрос 0 из 36</div>
+    </div>
+    <footer>🎓 Модули 1-5 + set/give/take | Учите фразовые глаголы в игре</footer>
+  </div>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // 1. МАСТЕР-СПИСОК ВСЕХ ФРАЗОВЫХ ГЛАГОЛОВ (36 шт.)
+  // --------------------------------------------------------------
+  const MASTER_VERBS = [
+    // MODULE 1 (get)
+    { verb: "get across", definition: "доносить идею" },
+    { verb: "get along with", definition: "ладить с кем-то" },
+    { verb: "get someone down", definition: "расстраивать (кого-либо)" },
+    { verb: "get over", definition: "преодолевать / выздоравливать" },
+    { verb: "get over with", definition: "закончить (неприятное дело)" },
+    // MODULE 2 (go)
+    { verb: "go after", definition: "преследовать" },
+    { verb: "go down with", definition: "заболеть" },
+    { verb: "go off", definition: "сломаться / испортиться" },
+    { verb: "go through", definition: "переживать (трудности)" },
+    { verb: "go up", definition: "увеличиваться" },
+    { verb: "go with", definition: "подходить, сочетаться" },
+    { verb: "go without", definition: "обходиться без" },
+    // MODULE 3 (bring)
+    { verb: "bring about", definition: "вызывать" },
+    { verb: "bring back", definition: "напоминать" },
+    { verb: "bring in", definition: "приносить доход" },
+    { verb: "bring out", definition: "выпускать (продукт)" },
+    { verb: "bring round", definition: "приводить в чувство" },
+    { verb: "bring up", definition: "воспитывать" },
+    // MODULE 4 (put)
+    { verb: "put away", definition: "убирать" },
+    { verb: "put off", definition: "откладывать" },
+    { verb: "put on", definition: "надевать" },
+    { verb: "put out", definition: "тушить (огонь)" },
+    { verb: "put someone through", definition: "соединять по телефону (кого-то)" },
+    { verb: "put up with", definition: "сносить, терпеть" },
+    // MODULE 5 (call)
+    { verb: "call in", definition: "заходить" },
+    { verb: "call off", definition: "отменять" },
+    { verb: "call on", definition: "навещать" },
+    { verb: "call out", definition: "вызывать" },
+    // OTHER: set, give, take
+    { verb: "set aside", definition: "откладывать (деньги/время)" },
+    { verb: "set off", definition: "отправляться в путь" },
+    { verb: "give away", definition: "отдавать, дарить" },
+    { verb: "give up", definition: "сдаваться" },
+    { verb: "take after", definition: "походить (на родственника)" },
+    { verb: "take off", definition: "взлетать / снимать (одежду)" },
+    { verb: "take to", definition: "пристраститься к" },
+    { verb: "take up", definition: "заниматься (хобби)" }
+  ];
+
+  // дополнительная проверка: всего 36
+  console.log("Всего глаголов:", MASTER_VERBS.length);
+
+  // Глобальные переменные игры
+  let quizItems = [];          // перемешанная копия MASTER_VERBS (порядок вопросов)
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;       // был ли дан ответ на текущий вопрос
+  let currentQuestionObj = null;
+  let currentOptionsList = []; // массив { verb, isCorrect? } для текущего вопроса
+
+  // DOM элементы
+  const definitionEl = document.getElementById("definitionDisplay");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const feedbackDiv = document.getElementById("feedbackMessage");
+  const nextBtn = document.getElementById("nextButton");
+  const resetBtn = document.getElementById("resetButton");
+  const scoreSpan = document.getElementById("scoreValue");
+  const progressSpan = document.getElementById("progressDisplay");
+
+  // Вспомогательные функции
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // Получить 3 уникальных неправильных глагола (не равных текущему)
+  function getRandomDistractors(correctVerb, totalList, count = 3) {
+    // исключаем правильный
+    const candidates = totalList.filter(item => item.verb !== correctVerb);
+    // перемешиваем копию
+    const shuffledCandidates = shuffleArray([...candidates]);
+    return shuffledCandidates.slice(0, count).map(item => item.verb);
+  }
+
+  // Построить массив опций для текущего вопроса (перемешанные)
+  function buildOptionsArray(correctVerb, allVerbsList) {
+    const wrongVerbs = getRandomDistractors(correctVerb, allVerbsList, 3);
+    let options = [{ verb: correctVerb, isCorrect: true }, ...wrongVerbs.map(v => ({ verb: v, isCorrect: false }))];
+    // перемешать порядок
+    return shuffleArray(options);
+  }
+
+  // Отрисовать текущий вопрос
+  function renderCurrentQuestion() {
+    if (!quizItems.length || currentIndex >= quizItems.length) return;
+    currentQuestionObj = quizItems[currentIndex];
+    definitionEl.textContent = currentQuestionObj.definition;
+
+    // генерируем свежие варианты (с учетом правильного)
+    currentOptionsList = buildOptionsArray(currentQuestionObj.verb, MASTER_VERBS);
+    
+    // отрисовать кнопки
+    optionsContainer.innerHTML = "";
+    currentOptionsList.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = opt.verb;
+      btn.dataset.verb = opt.verb;
+      btn.addEventListener("click", () => handleAnswer(opt.verb, btn));
+      optionsContainer.appendChild(btn);
+    });
+
+    // сброс стилей и включение кнопок
+    answered = false;
+    nextBtn.disabled = true;
+    feedbackDiv.innerHTML = "🤔 Выберите правильный вариант...";
+    feedbackDiv.style.borderLeftColor = "#ffae5a";
+    // удаляем классы подсветки у кнопок (если остались)
+    document.querySelectorAll(".option-btn").forEach(btn => {
+      btn.classList.remove("correct-highlight", "wrong-highlight");
+      btn.disabled = false;
+    });
+    // обновить прогресс
+    progressSpan.textContent = `Вопрос ${currentIndex+1} из ${quizItems.length}`;
+  }
+
+  // Обработка ответа
+  function handleAnswer(selectedVerb, btnElement) {
+    if (answered) {
+      feedbackDiv.innerHTML = "⚠️ Ответ уже выбран! Нажмите «ДАЛЕЕ»";
+      return;
+    }
+    const correctVerb = currentQuestionObj.verb;
+    const isCorrect = (selectedVerb === correctVerb);
+    
+    // заблокировать все кнопки опций
+    const allBtns = document.querySelectorAll(".option-btn");
+    allBtns.forEach(btn => btn.disabled = true);
+    
+    if (isCorrect) {
+      score++;
+      scoreSpan.textContent = score;
+      feedbackDiv.innerHTML = `✅ ВЕРНО! «${correctVerb}» → ${currentQuestionObj.definition}. +1 балл!`;
+      feedbackDiv.style.borderLeftColor = "#4caf50";
+      btnElement.classList.add("correct-highlight");
+    } else {
+      feedbackDiv.innerHTML = `❌ НЕВЕРНО! Правильный ответ: «${correctVerb}» (${currentQuestionObj.definition}).`;
+      feedbackDiv.style.borderLeftColor = "#e15554";
+      btnElement.classList.add("wrong-highlight");
+      // дополнительно подсветить правильный вариант
+      allBtns.forEach(btn => {
+        if (btn.dataset.verb === correctVerb) {
+          btn.classList.add("correct-highlight");
+        }
+      });
+    }
+    answered = true;
+    nextBtn.disabled = false;
+  }
+
+  // переход к следующему вопросу
+  function nextQuestion() {
+    if (!answered) {
+      feedbackDiv.innerHTML = "❗ Сначала ответьте на текущий вопрос!";
+      return;
+    }
+    if (currentIndex + 1 < quizItems.length) {
+      currentIndex++;
+      renderCurrentQuestion();
+    } else {
+      // игра завершена
+      finishGame();
+    }
+  }
+
+  // завершение игры
+  function finishGame() {
+    const total = quizItems.length;
+    const perfectBonus = (score === total) ? " 🏆 ИДЕАЛЬНО! 🏆" : "";
+    feedbackDiv.innerHTML = `🎉 Игра окончена! Ваш результат: ${score} из ${total}${perfectBonus}. Нажмите «НАЧАТЬ ЗАНОВО» для повторной тренировки. 🎉`;
+    feedbackDiv.style.borderLeftColor = "#6a4e2e";
+    definitionEl.textContent = "🏁 Финальная статистика 🏁";
+    optionsContainer.innerHTML = "";
+    nextBtn.disabled = true;
+    // отключаем возможность кликов
+    answered = true;
+    // показать сообщение о завершении
+    progressSpan.textContent = `ФИНИШ: ${score}/${total}`;
+  }
+
+  // полный сброс / рестарт
+  function resetGame() {
+    // создаем новый перемешанный порядок глаголов
+    quizItems = shuffleArray([...MASTER_VERBS]);
+    currentIndex = 0;
+    score = 0;
+    answered = false;
+    scoreSpan.textContent = "0";
+    // сбросить фидбек
+    feedbackDiv.innerHTML = "✨ Новая игра! Выберите верный фразовый глагол ✨";
+    feedbackDiv.style.borderLeftColor = "#ffae5a";
+    nextBtn.disabled = true;
+    // отрисовать первый вопрос
+    renderCurrentQuestion();
+  }
+
+  // инициализация игры при загрузке
+  function initGame() {
+    resetGame(); // старт с перемешанными вопросами
+    // слушатели
+    nextBtn.addEventListener("click", nextQuestion);
+    resetBtn.addEventListener("click", () => {
+      resetGame();
+    });
+  }
+
+  // Запускаем игру
+  initGame();
+</script>
+</body>
+</html>
